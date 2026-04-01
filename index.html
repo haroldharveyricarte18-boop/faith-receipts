@@ -36,9 +36,18 @@
         }
 
         h1 { color: #d35400; margin-bottom: 5px; font-size: 1.5rem; }
-        p.address { color: #e67e22; font-size: 0.9rem; margin-top: 0; margin-bottom: 20px;}
+        
+        /* Interactive Address Link */
+        .address-link { 
+            color: #e67e22; 
+            font-size: 0.9rem; 
+            text-decoration: none; 
+            display: block; 
+            margin-bottom: 20px;
+            transition: 0.2s;
+        }
+        .address-link:hover { color: #d35400; text-decoration: underline; }
 
-        /* New Info Grid Design */
         .info-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -63,7 +72,7 @@
         }
 
         .info-item span {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             font-weight: 600;
             color: #5d4037;
         }
@@ -94,6 +103,7 @@
             font-size: 0.9rem;
             color: #5d4037;
             margin: 0;
+            line-height: 1.4;
         }
 
         .total-banner {
@@ -130,7 +140,11 @@
     <div class="receipt-card">
         <div class="status-badge">Verified Digital Record</div>
         <h1>Faith Trading & Services</h1>
-        <p class="address">Magay, Compostela, Cebu 6003</p>
+        
+        <a href="https://www.google.com/maps/search/?api=1&query=Magay+Compostela+Cebu+6003" 
+           target="_blank" class="address-link">
+            Magay, Compostela, Cebu 6003 📍
+        </a>
 
         <div id="loading" class="loading">Connecting to Faith Trading Cloud...</div>
 
@@ -171,7 +185,7 @@
     </div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxsWvIDaBojWE4MvcsEZtSIU5eeEiNzdI3cia5OPZ-Kpzms06J4A2b9mA7DRwrYwqLz8w/exec";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxHN-TtZm9LqbYOXgFfk2JNrk3AKfQYVXe63gOWW6NMCdf0Y6on3_3B6mLLNzCXBULgoA/exec";
 
         async function loadReceipt() {
             const urlParams = new URLSearchParams(window.location.search);
@@ -186,19 +200,24 @@
 
             try {
                 const response = await fetch(`${SCRIPT_URL}?id=${orderId}`);
-                const data = await response.json(); // Now reading as JSON
+                const data = await response.json();
 
                 if (data.error) {
                     loadingDisplay.innerText = "Order #" + orderId + " not found.";
                 } else {
-                    // Update the boxes with data from your Google Sheet
+                    // NEW: Friendly Date Formatting
+                    const dateOptions = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+                    const readableDate = new Date(data.date).toLocaleString('en-PH', dateOptions);
+
                     document.getElementById('view-id').innerText = "#" + data.orderId;
-                    document.getElementById('view-date').innerText = data.date;
+                    document.getElementById('view-date').innerText = readableDate;
                     document.getElementById('view-cust').innerText = data.customer;
-                    document.getElementById('view-items').innerText = data.items;
+                    
+                    // NEW: Ensure items are clean and vertical
+                    document.getElementById('view-items').innerText = data.items.replace(/,/g, '\n');
+                    
                     document.getElementById('view-total').innerText = parseFloat(data.total).toLocaleString('en-PH', { minimumFractionDigits: 2 });
 
-                    // Show content, hide loading
                     loadingDisplay.style.display = 'none';
                     mainContent.style.display = 'block';
                 }
@@ -220,13 +239,13 @@
 
         function saveAsTxt() {
             const id = document.getElementById('view-id').innerText;
-            const total = document.getElementById('view-total').innerText;
             const items = document.getElementById('view-items').innerText;
+            const total = document.getElementById('view-total').innerText;
             const fullText = `FAITH TRADING\nOrder ${id}\nItems:\n${items}\nTotal: PHP ${total}`;
             
             const blob = new Blob([fullText], { type: 'text/plain' });
             const anchor = document.createElement('a');
-            anchor.download = `Receipt_${id}.txt`;
+            anchor.download = `Receipt_${id.replace('#','')}.txt`;
             anchor.href = window.URL.createObjectURL(blob);
             anchor.click();
         }

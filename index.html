@@ -5,10 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Order Verification | Faith Trading</title>
     <style>
-        /* Orange & Peach Theme */
         body { 
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-            background: #fff5ed; /* Soft Peach Background */
+            background: #fff5ed; 
             padding: 20px; 
             text-align: center; 
             color: #4a3728; 
@@ -22,146 +21,127 @@
             max-width: 400px; 
             margin: auto; 
             border: 1px solid #ffe0cc; 
-            position: relative;
         }
 
         .status-badge { 
-            background: #f39c12; /* Vibrant Orange */
+            background: #f39c12; 
             color: white; 
             padding: 8px 18px; 
             border-radius: 99px; 
             font-size: 0.75rem; 
             font-weight: 800; 
-            letter-spacing: 0.08em; 
-            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 15px;
         }
 
-        .biz-header { margin: 25px 0; }
-        .biz-name { font-size: 1.6rem; color: #d35400; margin: 0; font-weight: 900; }
-        .biz-addr { font-size: 0.85rem; color: #e67e22; opacity: 0.9; margin: 6px 0; }
+        h1 { color: #d35400; margin-bottom: 5px; font-size: 1.5rem; }
+        p.address { color: #e67e22; font-size: 0.9rem; margin-top: 0; }
 
-        .content-box { 
-            text-align: left; 
-            background: #fff9f5; /* Light Peach Box */
-            padding: 20px; 
-            border-radius: 16px; 
-            margin-top: 20px; 
-            font-size: 0.95rem; 
-            border: 1px solid #ffefe5;
+        .summary-box {
+            background: #fffaf5;
+            border: 2px dashed #f39c12;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: left;
+            min-height: 100px;
         }
 
-        .receipt-text { 
-            white-space: pre-wrap; 
-            font-family: 'Courier New', Courier, monospace; 
-            color: #5d4037; 
-            line-height: 1.5;
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px dashed #f39c12;
-            margin-top: 10px;
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+            color: #5d4037;
+            margin: 0;
         }
 
-        .action-buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        .btn {
-            flex: 1;
-            padding: 12px;
-            border: none;
+        .btn-container { display: flex; gap: 10px; justify-content: center; }
+        
+        button {
+            padding: 12px 20px;
             border-radius: 10px;
-            font-weight: bold;
+            border: none;
             cursor: pointer;
-            transition: transform 0.2s;
+            font-weight: bold;
+            transition: 0.3s;
+            flex: 1;
         }
 
         .btn-copy { background: #f39c12; color: white; }
-        .btn-download { background: #34495e; color: white; }
-        .btn:active { transform: scale(0.95); }
-
-        #error-msg { color: #e74c3c; padding: 20px; font-weight: bold; display: none; }
-        #loading { padding: 40px 0; color: #f39c12; font-weight: 600; }
+        .btn-save { background: #2c3e50; color: white; }
+        
+        .loading { font-style: italic; color: #f39c12; }
     </style>
 </head>
 <body>
 
     <div class="receipt-card">
-        <span class="status-badge">Verified Digital Record</span>
-        
-        <div class="biz-header">
-            <h1 class="biz-name">Faith Trading & Services</h1>
-            <p class="biz-addr">Magay, Compostela, Cebu 6003</p>
+        <div class="status-badge">Verified Digital Record</div>
+        <h1>Faith Trading & Services</h1>
+        <p class="address">Magay, Compostela, Cebu 6003</p>
+
+        <div class="summary-box">
+            <h4 style="color: #d35400; margin-top: 0;">Official Order Summary:</h4>
+            <div id="loading" class="loading">Fetching secure data from cloud...</div>
+            <pre id="receipt-content"></pre>
         </div>
 
-        <div id="loading">✨ Opening Secure Receipt...</div>
-        <div id="error-msg">⚠️ Invalid or Expired Receipt Data</div>
-
-        <div id="receipt-data" style="display:none;">
-            <div class="content-box">
-                <p style="margin-top:0; font-weight:bold; color: #d35400;">Official Order Summary:</p>
-                <div id="full-summary" class="receipt-text"></div>
-            </div>
-
-            <div class="action-buttons">
-                <button class="btn btn-copy" onclick="copyReceipt()">Copy Text</button>
-                <button class="btn btn-download" onclick="downloadReceipt()">Save .txt</button>
-            </div>
-            
-            <p style="font-size: 0.75rem; color: #a67c52; margin-top: 20px;">
-                This is a verified digital copy of your physical receipt.
-            </p>
+        <div class="btn-container">
+            <button class="btn-copy" onclick="copyText()">Copy Text</button>
+            <button class="btn-save" onclick="saveAsTxt()">Save .txt</button>
         </div>
+
+        <p style="font-size: 0.75rem; color: #a0a0a0; margin-top: 20px;">
+            This is a verified digital copy of your physical receipt.
+        </p>
     </div>
 
     <script>
-        let globalDecodedText = "";
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx1PYMIftzFPwInitstMhMc-VKXfaNsr0zd7cZdSRI7y6GkkUwf4JbGbmcXfDGuGJ5CfQ/exec";
 
-        window.onload = function() {
+        async function loadReceipt() {
             const urlParams = new URLSearchParams(window.location.search);
-            const encodedData = urlParams.get('data');
+            const orderId = urlParams.get('id'); // Get ID from ?id=
+            const contentDisplay = document.getElementById('receipt-content');
+            const loadingDisplay = document.getElementById('loading');
 
-            if (encodedData) {
-                try {
-                    // Decode the Base64 data sent from your POS
-                    globalDecodedText = decodeURIComponent(escape(atob(encodedData)));
-                    
-                    // UI Updates
-                    document.getElementById('loading').style.display = 'none';
-                    document.getElementById('receipt-data').style.display = 'block';
-                    document.getElementById('full-summary').innerText = globalDecodedText;
-                } catch (e) {
-                    showError();
-                }
-            } else {
-                showError("No receipt data found. Please scan a valid QR code.");
+            if (!orderId) {
+                loadingDisplay.style.display = 'none';
+                contentDisplay.innerText = "Invalid Receipt Link.";
+                return;
             }
-        };
 
-        function showError(msg) {
-            document.getElementById('loading').style.display = 'none';
-            const err = document.getElementById('error-msg');
-            err.style.display = 'block';
-            if(msg) err.innerText = msg;
+            try {
+                // Fetch data from your Google Sheets Script
+                const response = await fetch(`${SCRIPT_URL}?id=${orderId}`);
+                const result = await response.text();
+
+                loadingDisplay.style.display = 'none';
+                contentDisplay.innerText = result;
+            } catch (error) {
+                loadingDisplay.style.display = 'none';
+                contentDisplay.innerText = "Connection Error. Please check your internet.";
+            }
         }
 
-        function copyReceipt() {
-            navigator.clipboard.writeText(globalDecodedText).then(() => {
-                alert("Receipt copied to clipboard!");
-            });
+        function copyText() {
+            const text = document.getElementById('receipt-content').innerText;
+            navigator.clipboard.writeText(text);
+            alert("Receipt copied to clipboard!");
         }
 
-        function downloadReceipt() {
-            const element = document.createElement('a');
-            const file = new Blob([globalDecodedText], {type: 'text/plain'});
-            element.href = URL.createObjectURL(file);
-            element.download = "Faith_Trading_Receipt.txt";
-            document.body.appendChild(element);
-            element.click();
-            document.body.removeChild(element);
+        function saveAsTxt() {
+            const text = document.getElementById('receipt-content').innerText;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const anchor = document.createElement('a');
+            anchor.download = "Faith_Receipt.txt";
+            anchor.href = window.URL.createObjectURL(blob);
+            anchor.click();
         }
+
+        // Start loading when page opens
+        window.onload = loadReceipt;
     </script>
 </body>
 </html>

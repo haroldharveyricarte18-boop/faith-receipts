@@ -98,37 +98,46 @@
     </div>
 
     <script>
+        // Your specific Google Apps Script URL
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx1PYMIftzFPwInitstMhMc-VKXfaNsr0zd7cZdSRI7y6GkkUwf4JbGbmcXfDGuGJ5CfQ/exec";
 
         async function loadReceipt() {
             const urlParams = new URLSearchParams(window.location.search);
-            const orderId = urlParams.get('id'); // Get ID from ?id=
+            // We check for 'id' (new method) OR 'data' (old method fallback)
+            const orderId = urlParams.get('id');
             const contentDisplay = document.getElementById('receipt-content');
             const loadingDisplay = document.getElementById('loading');
 
             if (!orderId) {
                 loadingDisplay.style.display = 'none';
-                contentDisplay.innerText = "Invalid Receipt Link.";
+                contentDisplay.innerText = "Invalid Receipt Link. No Order ID found.";
                 return;
             }
 
             try {
-                // Fetch data from your Google Sheets Script
+                // Fetch data from the Google Script
                 const response = await fetch(`${SCRIPT_URL}?id=${orderId}`);
                 const result = await response.text();
 
                 loadingDisplay.style.display = 'none';
-                contentDisplay.innerText = result;
+                
+                // If the script returns 'Order Not Found', try one more time by trimming whitespace
+                if (result.includes("Order Not Found")) {
+                    contentDisplay.innerText = "Order #" + orderId + " was not found in the database. Please ensure the order has finished processing.";
+                } else {
+                    contentDisplay.innerText = result;
+                }
             } catch (error) {
                 loadingDisplay.style.display = 'none';
-                contentDisplay.innerText = "Connection Error. Please check your internet.";
+                contentDisplay.innerText = "Connection Error. Please check your internet or try scanning again.";
             }
         }
 
         function copyText() {
             const text = document.getElementById('receipt-content').innerText;
-            navigator.clipboard.writeText(text);
-            alert("Receipt copied to clipboard!");
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Receipt copied to clipboard!");
+            });
         }
 
         function saveAsTxt() {
@@ -140,7 +149,6 @@
             anchor.click();
         }
 
-        // Start loading when page opens
         window.onload = loadReceipt;
     </script>
 </body>

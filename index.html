@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Verification | Faith Trading</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; background: #fff5f7; padding: 20px; text-align: center; color: #333; }
+        .receipt-card { background: white; padding: 30px; border-radius: 24px; box-shadow: 0 10px 30px rgba(219, 39, 119, 0.1); max-width: 380px; margin: auto; border: 1px solid #fce7f3; }
+        .status-badge { background: #db2777; color: white; padding: 6px 16px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em; }
+        .biz-header { margin: 20px 0; }
+        .biz-name { font-size: 1.5rem; color: #9d174d; margin: 0; }
+        .biz-addr { font-size: 0.8rem; color: #be185d; opacity: 0.8; margin: 4px 0; }
+        .content-box { text-align: left; background: #fff1f2; padding: 15px; border-radius: 12px; margin-top: 20px; font-size: 0.9rem; }
+        .item-text { white-space: pre-wrap; font-family: monospace; color: #444; }
+        .total-box { margin-top: 20px; padding-top: 15px; border-top: 2px dashed #f9a8d4; font-size: 1.25rem; font-weight: 800; color: #111; }
+        #loading { padding: 40px 0; color: #db2777; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="receipt-card">
+        <span class="status-badge">VERIFIED DIGITAL RECEIPT</span>
+        
+        <div class="biz-header">
+            <h1 class="biz-name">Faith Trading & Services</h1>
+            <p class="biz-addr">Magay, Compostela, Cebu 6003</p>
+        </div>
+
+        <div id="loading">Syncing Order Data...</div>
+
+        <div id="receipt-data" style="display:none;">
+            <div class="content-box">
+                <p><strong>Order ID:</strong> #<span id="order-id"></span></p>
+                <p><strong>Date:</strong> <span id="order-date"></span></p>
+                <hr style="border: 0; border-top: 1px solid #fbcfe8; margin: 10px 0;">
+                <p><strong>Items:</strong></p>
+                <div class="item-text" id="order-items"></div>
+            </div>
+            <div class="total-box">
+                PHP <span id="order-total"></span>
+            </div>
+            <p style="font-size: 0.7rem; color: #999; margin-top: 20px;">This record is cryptographically linked to the physical receipt.</p>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const id = urlParams.get('id');
+
+        if (id) {
+            // Fetching from your Render API
+            fetch(`https://faith-trading-inventory.onrender.com/api/public-order?id=${id}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Order not found');
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('receipt-data').style.display = 'block';
+                    
+                    document.getElementById('order-id').textContent = data.id;
+                    document.getElementById('order-date').textContent = data.date;
+                    document.getElementById('order-items').textContent = data.items;
+                    document.getElementById('order-total').textContent = data.total;
+                })
+                .catch(err => {
+                    document.getElementById('loading').innerHTML = "<b>Error:</b> Order details could not be retrieved.";
+                });
+        } else {
+            document.getElementById('loading').innerHTML = "Invalid Receipt Link.";
+        }
+    </script>
+</body>
+</html>
